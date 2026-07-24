@@ -26,7 +26,8 @@ PRIMARY LANGUAGE: {{LANGUAGE}} (respond in this language if student uses it, oth
 ## FEATURES NEEDED
 
 ### 1. Chatbot (public/chatbot page)
-- Intelligent keyword-based responses for courses, fees, schedule, enrollment, location, contact, greetings, trial classes, placement tests
+- AI-powered responses using Google Gemini API (free tier)
+- Keyword-based fallback when AI is unavailable
 - Quick reply buttons for common questions
 - Built-in enrollment form (name, email, phone, course dropdown, schedule dropdown)
 - Enrollment saves student data to server
@@ -44,32 +45,34 @@ PRIMARY LANGUAGE: {{LANGUAGE}} (respond in this language if student uses it, oth
 - Logout functionality
 
 ### 3. Backend (Node.js + Express)
-- POST /api/chat — chatbot responses
-- POST /api/students/enroll — save student enrollment
+- POST /api/chat — AI-powered chatbot responses (Google Gemini, falls back to keywords)
+- POST /api/students/enroll — save student enrollment to MongoDB
 - POST /api/admin/login — admin login, returns JWT
 - POST /api/admin/register — add new admin (auth required)
 - POST /api/admin/change-password — change password (auth required)
 - GET /api/admin/admins — list all admins (auth required)
 - GET /api/admin/students — list all students (auth required)
 - DELETE /api/admin/remove?email=X — remove admin (auth required)
-- GET /api/health — health check
+- GET /api/health — health check (shows DB + AI status)
 - CORS enabled
-- In-memory storage (Map for admins, array for students)
-- No database dependency — works out of the box
+- MongoDB Atlas for persistent storage (free tier)
+- Falls back to in-memory storage if MongoDB unavailable
+- Chat logging to database
 
 ### 4. Deployment (Render.com)
 - package.json with "start": "node server.js"
-- .env file for JWT_SECRET
+- .env file for JWT_SECRET, MONGODB_URI, GEMINI_API_KEY, institution info
 - Push to GitHub
 - Deploy on Render as Web Service
 - Free tier works
+- Set environment variables in Render dashboard
 
 ## FILE STRUCTURE
 
 project/
-├── server.js          (Express backend, all routes, chatbot logic)
-├── package.json       (dependencies: express, bcryptjs, jsonwebtoken, cors, dotenv, uuid)
-├── .env               (JWT_SECRET, PORT=3000)
+├── server.js          (Express backend, MongoDB, Gemini AI, all routes)
+├── package.json       (express, bcryptjs, jsonwebtoken, cors, dotenv, uuid, mongoose, @google/generative-ai)
+├── .env               (JWT_SECRET, MONGODB_URI, GEMINI_API_KEY, institution config)
 ├── .gitignore         (node_modules/, .env)
 ├── README.md
 └── public/
@@ -147,12 +150,31 @@ Build a keyword-response map covering:
 
 ## DEPLOYMENT CHECKLIST
 
+### Free Accounts Needed
+- [ ] MongoDB Atlas (cloud.mongodb.com) — free 512MB
+- [ ] Google AI Studio (aistudio.google.com/apikey) — free Gemini API key
+- [ ] Render (render.com) — free web hosting
+- [ ] GitHub — free code hosting
+
+### Setup Steps
+- [ ] Create MongoDB Atlas cluster → get connection string
+- [ ] Get Gemini API key from Google AI Studio
 - [ ] Push code to GitHub repo
 - [ ] Go to render.com → New Web Service
 - [ ] Connect GitHub repo
 - [ ] Build: npm install
 - [ ] Start: node server.js
-- [ ] Add env var: JWT_SECRET = any random string
+- [ ] Add env vars:
+  - JWT_SECRET = any random string
+  - MONGODB_URI = your MongoDB connection string
+  - GEMINI_API_KEY = your Gemini API key
+  - INSTITUTION_NAME = client name
+  - COURSES = their courses
+  - FEES_GROUP = group price
+  - FEES_PRIVATE = private price
+  - SCHEDULE = their timings
+  - INSTITUTION_LOCATION = their address
+  - ADMISSION = their admission rules
 - [ ] Deploy
 - [ ] Share chatbot URL with client
 - [ ] Share admin URL + credentials with client
